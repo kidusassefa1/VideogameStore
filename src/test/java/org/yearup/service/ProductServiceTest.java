@@ -1,0 +1,101 @@
+package org.yearup.service;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.yearup.models.Product;
+import org.yearup.repository.ProductRepository;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+public class ProductServiceTest
+{
+    @Mock
+    private ProductRepository productRepository;
+
+    @InjectMocks
+    private ProductService productService;
+
+    @Test
+    void search_withoutFilters_shouldReturnAllProducts()
+    {
+        // ARRANGE
+        Product product1 = new Product();
+        product1.setName("God of War");
+        product1.setFeatured(true);
+
+        Product product2 = new Product();
+        product2.setName("Halo Infinite");
+        product2.setFeatured(false);
+
+        List<Product> products = List.of(product1, product2);
+
+        when(productRepository.findAll()).thenReturn(products);
+
+        // ACT
+        List<Product> result = productService.search(null, null, null, null);
+
+        // ASSERT
+        assertEquals(2, result.size());
+        assertTrue(result.contains(product2));
+    }
+
+    @Test
+    void search_withPriceRange_shouldReturnMatchingProducts()
+    {
+        Product p1 = new Product();
+        p1.setPrice(new BigDecimal("20.00"));
+
+        Product p2 = new Product();
+        p2.setPrice(new BigDecimal("50.00"));
+
+        Product p3 = new Product();
+        p3.setPrice(new BigDecimal("100.00"));
+
+        when(productRepository.findAll()).thenReturn(List.of(p1, p2, p3));
+
+        List<Product> result = productService.search(null, new BigDecimal("25"), new BigDecimal("75"), null);
+
+        assertEquals(List.of(p2), result);
+    }
+
+    @Test
+    void search_withSubCategory_shouldReturnMatchingProducts()
+    {
+        Product p1 = new Product();
+        p1.setSubCategory("Action");
+
+        Product p2 = new Product();
+        p2.setSubCategory("Adventure");
+
+        when(productRepository.findAll()).thenReturn(List.of(p1, p2));
+
+        List<Product> result = productService.search(null, null, null, "action");
+
+        assertEquals(List.of(p1), result);
+    }
+
+    @Test
+    void search_withCategoryId_shouldUseCategoryRepositoryQuery()
+    {
+        Product p1 = new Product();
+        p1.setCategoryId(1);
+
+        when(productRepository.findByCategoryId(1))
+                .thenReturn(List.of(p1));
+
+        List<Product> result = productService.search(
+                1, null, null, null);
+
+        assertEquals(List.of(p1), result);
+        verify(productRepository).findByCategoryId(1);
+    }
+}
