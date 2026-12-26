@@ -1,6 +1,7 @@
 package org.yearup.service;
 
 import org.springframework.stereotype.Service;
+import org.yearup.exceptions.CategoryNotFoundException;
 import org.yearup.models.Category;
 import org.yearup.repository.CategoryRepository;
 
@@ -26,7 +27,7 @@ public class CategoryService
     {
         // get category by id
         return categoryRepository.findById(categoryId)
-                .orElseThrow(() -> new RuntimeException("Category not found with id: " + categoryId));
+                .orElseThrow(() -> new CategoryNotFoundException(categoryId));
     }
 
     public Category create(Category category)
