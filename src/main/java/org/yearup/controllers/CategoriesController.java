@@ -21,8 +21,8 @@ import java.util.List;
 @CrossOrigin
 public class CategoriesController
 {
-    private CategoryService categoryService;
-    private ProductService productService;
+    private final CategoryService categoryService;
+    private final ProductService productService;
 
 
     // create an Autowired constructor to inject the categoryService and productService
@@ -46,12 +46,7 @@ public class CategoriesController
     public Category getById(@PathVariable int id)
     {
         // get the category by id
-        Category category = categoryService.getById(id);
-
-        if (category == null)
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-
-        return category;
+        return categoryService.getById(id);
     }
 
     // the url to return all products in category 1 would look like this
@@ -77,20 +72,22 @@ public class CategoriesController
 
     // add annotation to call this method for a PUT (update) action - the url path must include the categoryId
     // add annotation to ensure that only an ADMIN can call this function
-    @PostMapping()
+    @PutMapping("/{id}")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     public Category updateCategory(@PathVariable int id, @RequestBody Category category)
     {
         // update the category by id and return the updated category (200 OK)
-        return null;
+        return categoryService.update(id, category);
     }
 
 
     // add annotation to call this method for a DELETE action - the url path must include the categoryId
     // add annotation to ensure that only an ADMIN can call this function
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<Void> deleteCategory(@PathVariable int id)
     {
-        // delete the category by id and return status 204 No Content
-        return null;
+        categoryService.delete(id);
+        return ResponseEntity.noContent().build();
     }
 }
