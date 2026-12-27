@@ -1,6 +1,7 @@
 package org.yearup.service;
 
 import org.springframework.stereotype.Service;
+import org.yearup.exceptions.ProductNotFoundException;
 import org.yearup.models.Product;
 import org.yearup.repository.ProductRepository;
 
@@ -37,7 +38,8 @@ public class ProductService
 
     public Product getById(int productId)
     {
-        return productRepository.findById(productId).orElse(null);
+        return productRepository.findById(productId)
+                .orElseThrow(() -> new ProductNotFoundException(productId));
     }
 
     public Product create(Product product)
