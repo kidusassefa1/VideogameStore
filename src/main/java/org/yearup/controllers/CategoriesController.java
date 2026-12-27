@@ -56,6 +56,7 @@ public class CategoriesController
     public List<Product> getProductsById(@PathVariable int categoryId)
     {
         // get a list of product by categoryId
+        categoryService.getById(categoryId);
         return productService.listByCategoryId(categoryId);
     }
 
