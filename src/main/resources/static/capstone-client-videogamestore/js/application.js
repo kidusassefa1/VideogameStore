@@ -30,10 +30,19 @@ function showImageDetailForm(product, imageUrl)
 
 function loadHome()
 {
-    templateBuilder.build('home',{},'main')
+    templateBuilder.build("home", {}, "main", () => {
 
-    productService.search();
-    categoryService.getAllCategories(loadCategories);
+        Object.assign(productService.filter, {
+            cat: undefined,
+            minPrice: undefined,
+            maxPrice: undefined,
+            subCategory: undefined
+        });
+
+        productService.search();
+
+        categoryService.getAllCategories(loadCategories);
+    });
 }
 
 function editProfile()
@@ -74,7 +83,11 @@ function showCart()
 function clearCart()
 {
     cartService.clearCart();
-    cartService.loadCartPage();
+}
+
+function showOrders()
+{
+    ordersService.loadOrders();
 }
 
 function setCategory(control)

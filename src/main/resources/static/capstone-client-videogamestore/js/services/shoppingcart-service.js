@@ -1,202 +1,192 @@
-let cartService;
-
-class ShoppingCartService {
-
+class ShoppingCartService
+{
     cart = {
-        items:[],
-        total:0
+        items: [],
+        total: "0.00",
+        hasItems: false,
+        empty: true
     };
 
-    addToCart(productId)
+    busy = false;
+
+    updateCartDisplay()
     {
-        const url = `${config.baseUrl}/cart/products/${productId}`;
-        // const headers = userService.getHeaders();
+        const badge = document.getElementById("cart-items");
 
-        axios.post(url, {})// ,{headers})
-            .then(response => {
-                this.setCart(response.data)
+        if (!badge) return;
 
-                this.updateCartDisplay()
-
-            })
-            .catch(error => {
-
-                const data = {
-                    error: "Add to cart failed."
-                };
-
-                templateBuilder.append("error", data, "errors")
-            })
+        badge.textContent = this.cart.items.reduce(
+            (total, item) => total + item.quantity,
+            0
+        );
     }
 
     setCart(data)
     {
+        const items = Object.values(data.items).map(item => ({
+            ...item,
+            ...item.product,
+            imageUrl: item.product.imageUrl || "no-image.jpg",
+            lineTotal: Number(item.lineTotal).toFixed(2)
+        }));
+
         this.cart = {
-            items: [],
-            total: 0
+            items: items,
+            total: Number(data.total).toFixed(2),
+            hasItems: items.length > 0,
+            empty: items.length === 0
+        };
+
+        this.updateCartDisplay();
+    }
+
+    render()
+    {
+        templateBuilder.build("cart", this.cart, "main");
+    }
+
+    async request(method, path, body, showCart = false)
+    {
+        if (this.busy) return;
+
+        this.busy = true;
+
+        const token = userService.currentUser.token;
+
+        try
+        {
+            const response = await axios({
+                method: method,
+                url: config.baseUrl + path,
+                data: body
+            });
+
+            if (token !== userService.currentUser.token)
+                return;
+
+            const data = response.data;
+
+            if (path === "/orders")
+            {
+                this.setCart({
+                    items: {},
+                    total: 0
+                });
+
+                templateBuilder.append(
+                    "message",
+                    {
+                        message: `Order #${data.orderId} confirmed.`
+                    },
+                    "errors"
+                );
+            }
+            else
+            {
+                this.setCart(data);
+            }
+
+            if (showCart)
+                this.render();
         }
+        catch (error)
+        {
+            if (token !== userService.currentUser.token)
+                return;
 
-        this.cart.total = data.total;
+            if (error.response?.status === 401)
+            {
+                userService.logout();
+                return;
+            }
 
-        for (const [key, value] of Object.entries(data.items)) {
-            this.cart.items.push(value);
+            const message =
+                error.response?.data?.message ||
+                "Request failed. Please refresh your cart.";
+
+            templateBuilder.append(
+                "error",
+                { error: message },
+                "errors"
+            );
+
+            if (showCart)
+                this.render();
+        }
+        finally
+        {
+            this.busy = false;
         }
     }
 
     loadCart()
     {
-
-        const url = `${config.baseUrl}/cart`;
-
-        axios.get(url)
-            .then(response => {
-                this.setCart(response.data)
-
-                this.updateCartDisplay()
-
-            })
-            .catch(error => {
-
-                const data = {
-                    error: "Load cart failed."
-                };
-
-                templateBuilder.append("error", data, "errors")
-            })
-
+        return this.request("get", "/cart");
     }
 
     loadCartPage()
     {
-        // templateBuilder.build("cart", this.cart, "main");
-
-        const main = document.getElementById("main")
-        main.innerHTML = "";
-
-        let div = document.createElement("div");
-        div.classList="filter-box";
-        main.appendChild(div);
-
-        const contentDiv = document.createElement("div")
-        contentDiv.id = "content";
-        contentDiv.classList.add("content-form");
-
-        const cartHeader = document.createElement("div")
-        cartHeader.classList.add("cart-header")
-
-        const h1 = document.createElement("h1")
-        h1.innerText = "Cart";
-        cartHeader.appendChild(h1);
-
-        const button = document.createElement("button");
-        button.classList.add("btn")
-        button.classList.add("btn-danger")
-        button.innerText = "Clear";
-        button.addEventListener("click", () => this.clearCart());
-        cartHeader.appendChild(button)
-
-        contentDiv.appendChild(cartHeader)
-        main.appendChild(contentDiv);
-
-        // let parent = document.getElementById("cart-item-list");
-        this.cart.items.forEach(item => {
-            this.buildItem(item, contentDiv)
-        });
+        return this.request(
+            "get",
+            "/cart",
+            undefined,
+            true
+        );
     }
 
-    buildItem(item, parent)
+    addToCart(productId)
     {
-        let outerDiv = document.createElement("div");
-        outerDiv.classList.add("cart-item");
+        return this.request(
+            "post",
+            `/cart/products/${productId}`
+        );
+    }
 
-        let div = document.createElement("div");
-        outerDiv.appendChild(div);
-        let h4 = document.createElement("h4")
-        h4.innerText = item.product.name;
-        div.appendChild(h4);
+    change(productId, input)
+    {
+        if (!input.value || !input.checkValidity())
+        {
+            this.render();
+            return;
+        }
 
-        let photoDiv = document.createElement("div");
-        photoDiv.classList.add("photo")
-        let img = document.createElement("img");
-        img.src = `./images/products/${item.product.imageUrl}`
-        img.addEventListener("click", () => {
-            showImageDetailForm(item.product.name, img.src)
-        })
-        photoDiv.appendChild(img)
-        let priceH4 = document.createElement("h4");
-        priceH4.classList.add("price");
-        priceH4.innerText = `$${item.product.price}`;
-        photoDiv.appendChild(priceH4);
-        outerDiv.appendChild(photoDiv);
-
-        let descriptionDiv = document.createElement("div");
-        descriptionDiv.innerText = item.product.description;
-        outerDiv.appendChild(descriptionDiv);
-
-        let quantityDiv = document.createElement("div")
-        quantityDiv.innerText = `Quantity: ${item.quantity}`;
-        outerDiv.appendChild(quantityDiv)
-
-
-        parent.appendChild(outerDiv);
+        return this.request(
+            "put",
+            `/cart/products/${productId}`,
+            {
+                quantity: input.valueAsNumber
+            },
+            true
+        );
     }
 
     clearCart()
     {
-
-        const url = `${config.baseUrl}/cart`;
-
-        axios.delete(url)
-             .then(response => {
-                 this.cart = {
-                     items: [],
-                     total: 0
-                 }
-
-                 this.cart.total = response.data.total;
-
-                 for (const [key, value] of Object.entries(response.data.items)) {
-                     this.cart.items.push(value);
-                 }
-
-                 this.updateCartDisplay()
-                 this.loadCartPage()
-
-             })
-             .catch(error => {
-
-                 const data = {
-                     error: "Empty cart failed."
-                 };
-
-                 templateBuilder.append("error", data, "errors")
-             })
+        if (confirm("Clear your shopping cart?"))
+        {
+            return this.request(
+                "delete",
+                "/cart",
+                undefined,
+                true
+            );
+        }
     }
 
-    updateCartDisplay()
+    checkout()
     {
-        try {
-            const itemCount = this.cart.items.length;
-            const cartControl = document.getElementById("cart-items")
+        if (this.cart.empty) return;
 
-            cartControl.innerText = itemCount;
-        }
-        catch (e) {
-
+        if (confirm(`Place order for $${this.cart.total}?`))
+        {
+            return this.request(
+                "post",
+                "/orders",
+                undefined,
+                true
+            );
         }
     }
 }
 
-
-
-
-
-document.addEventListener('DOMContentLoaded', () => {
-    cartService = new ShoppingCartService();
-
-    if(userService.isLoggedIn())
-    {
-        cartService.loadCart();
-    }
-
-});
+const cartService = new ShoppingCartService();

@@ -21,17 +21,17 @@ public class GlobalExceptionHandler
     }
 
     @ExceptionHandler(CartItemNotFoundException.class)
-    public ResponseEntity<Map<String, String>> handleProductNotFound(CartItemNotFoundException ex) {
+    public ResponseEntity<Map<String, String>> handleCartNotFound(CartItemNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", ex.getMessage()));
     }
 
     @ExceptionHandler(InvalidQuantityException.class)
-    public ResponseEntity<Map<String, String>> handleProductNotFound(InvalidQuantityException ex) {
+    public ResponseEntity<Map<String, String>> handleInvalidQuantity(InvalidQuantityException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", ex.getMessage()));
     }
 
     @ExceptionHandler(ProfileNotFoundException.class)
-    public ResponseEntity<Map<String, String>> handleProductNotFound(ProfileNotFoundException ex) {
+    public ResponseEntity<Map<String, String>> handleProfileNotFound(ProfileNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", ex.getMessage()));
     }
 
