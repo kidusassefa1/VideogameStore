@@ -19,27 +19,23 @@ public class CategoryService
 
     public List<Category> getAllCategories()
     {
-        // get all categories
         return categoryRepository.findAll();
     }
 
     public Category getById(int categoryId)
     {
-        // get category by id
         return categoryRepository.findById(categoryId)
                 .orElseThrow(() -> new CategoryNotFoundException(categoryId));
     }
 
     public Category create(Category category)
     {
-        // create a new category
         category.setCategoryId(0);
         return categoryRepository.save(category);
     }
 
     public Category update(int categoryId, Category category)
     {
-        // update category and return the updated category
         Category existing = getById(categoryId);
 
         existing.setName(category.getName());
@@ -50,7 +46,6 @@ public class CategoryService
 
     public void delete(int categoryId)
     {
-        // delete category
         Category existing = getById(categoryId);
         categoryRepository.delete(existing);
     }
