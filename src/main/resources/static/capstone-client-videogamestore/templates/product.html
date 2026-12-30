@@ -1,19 +1,36 @@
 {{#products}}
-<div class="product">
-    <div>
-        <h4>{{name}}</h4>
-        <div class="photo">
-            <img src="./images/products/{{imageUrl}}" alt=""
-                onclick="showImageDetailForm(`{{name}}`,'./images/products/{{imageUrl}}')">
-            <h4 class="price">${{price}}</h4>
-        </div>
-        <div>
-            <p>{{description}}</p>
-        </div>
+
+<article class="game">
+
+    <button class="cover"
+            onclick="const img = this.querySelector('img');
+                     showImageDetailForm(img.alt, img.src)">
+
+        <img src="images/products/{{imageUrl}}"
+             alt="{{name}}"
+             loading="lazy"
+             onerror="this.onerror=null;
+                      this.src='images/products/no-image.jpg'">
+
+    </button>
+
+    <small>{{subCategory}}</small>
+
+    <h2>{{name}}</h2>
+
+    <p>{{description}}</p>
+
+    <div class="actions">
+
+        <strong>${{price}}</strong>
+
+        <button class="buy add-button"
+                onclick="cartService.addToCart({{productId}})">
+            Add to cart
+        </button>
 
     </div>
-    <div class="add-button">
-        <button class="btn btn-success" onclick="cartService.addToCart({{productId}})">Add to Cart</button>
-    </div>
-</div>
+
+</article>
+
 {{/products}}

@@ -52,7 +52,6 @@ public class ProductsController
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     public Product updateProduct(@PathVariable int id, @RequestBody Product product)
     {
-        productService.getById(id);
         return productService.update(id, product);
     }
 
@@ -60,7 +59,6 @@ public class ProductsController
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<Void> deleteProduct(@PathVariable int id)
     {
-        productService.getById(id);
         productService.delete(id);
         return ResponseEntity.noContent().build();
     }

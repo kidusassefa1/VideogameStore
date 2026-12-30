@@ -1,16 +1,61 @@
+<section class="basket">
 
-<div class="filter-box">
-  &nbsp;
+  <h1>Your cart</h1>
 
-</div>
-<div id="content" class="content-form">
-  <div class="cart-header">
-    <h1>Cart</h1>
-    <button class="btn btn-danger" onclick="clearCart()">Clear</button>
+  {{#items}}
+
+  <div class="line">
+
+    <img src="images/products/{{imageUrl}}"
+         alt="{{name}}"
+         onerror="this.onerror=null;
+                      this.src='images/products/no-image.jpg'">
+
+    <strong>{{name}}</strong>
+
+    <label>
+      Qty
+
+      <input type="number"
+             min="1"
+             step="1"
+             value="{{quantity}}"
+             onchange="cartService.change({{productId}}, this)">
+    </label>
+
+    <b>${{lineTotal}}</b>
+
   </div>
-<div id="cart-item-list">
-</div>
 
-</div>
+  {{/items}}
 
+  {{#hasItems}}
 
+  <div class="actions">
+
+    <button onclick="cartService.clearCart()">
+      Clear cart
+    </button>
+
+    <strong>Total ${{total}}</strong>
+
+    <button class="buy"
+            onclick="cartService.checkout()">
+      Place order
+    </button>
+
+  </div>
+
+  {{/hasItems}}
+
+  {{#empty}}
+
+  <p>Your cart is empty.</p>
+
+  {{/empty}}
+
+  <button onclick="loadHome()">
+    Continue shopping
+  </button>
+
+</section>

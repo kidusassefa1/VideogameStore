@@ -6,6 +6,15 @@ import org.yearup.exceptions.EmptyCartException;
 import org.yearup.models.*;
 import org.yearup.repository.OrderLineItemRepository;
 import org.yearup.repository.OrderRepository;
+import org.yearup.repository.ProductRepository;
+import org.yearup.dto.OrderHistoryDto;
+import org.yearup.dto.OrderItemDto;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import java.time.LocalDateTime;
 
@@ -16,13 +25,15 @@ public class OrderService
     private final OrderLineItemRepository orderLineItemRepository;
     private final ShoppingCartService shoppingCartService;
     private final ProfileService profileService;
+    private final ProductRepository productRepository;
 
     public OrderService(OrderRepository orderRepository, OrderLineItemRepository orderLineItemRepository,
-                        ShoppingCartService shoppingCartService, ProfileService profileService) {
+                        ShoppingCartService shoppingCartService, ProfileService profileService, ProductRepository productRepository) {
         this.orderRepository = orderRepository;
         this.orderLineItemRepository = orderLineItemRepository;
         this.shoppingCartService = shoppingCartService;
         this.profileService = profileService;
+        this.productRepository = productRepository;
     }
 
     @Transactional
@@ -63,4 +74,75 @@ public class OrderService
         return savedOrder;
     }
 
+    @Transactional(readOnly = true)
+    public List<OrderHistoryDto> getOrderHistory(int userId)
+    {
+        // Retrieve the authenticated user's orders
+        List<Order> orders = orderRepository.findByUserIdOrderByDateDescOrderIdDesc(userId);
+
+        if (orders.isEmpty()) {
+            return List.of();
+        }
+
+        // Collect all order IDs
+        List<Integer> orderIds = orders.stream().map(Order::getOrderId).toList();
+
+        // Retrieve all associated line items
+        List<OrderLineItem> lineItems = orderLineItemRepository.findByOrderIdIn(orderIds);
+
+        // Group line items by order ID
+        Map<Integer, List<OrderLineItem>> itemsByOrder = lineItems
+                .stream()
+                .collect(Collectors.groupingBy(OrderLineItem::getOrderId));
+
+        // Collect unique product IDs
+        List<Integer> productIds = lineItems.stream()
+                .map(OrderLineItem::getProductId)
+                .distinct()
+                .toList();
+
+        // Retrieve products and organize them by product ID
+        Map<Integer, Product> products = productRepository.findAllById(productIds)
+                        .stream()
+                        .collect(Collectors.toMap(Product::getProductId, Function.identity()));
+
+        // Build the response
+        return orders.stream().map(order -> {
+
+            List<OrderItemDto> items = itemsByOrder.getOrDefault(order.getOrderId(), List.of()).stream()
+                    .map(line -> {
+                        Product product = products.get(line.getProductId());
+                        BigDecimal lineTotal = line.getSalesPrice()
+                                .multiply(BigDecimal.valueOf(line.getQuantity()))
+                                .multiply(BigDecimal.ONE.subtract(line.getDiscount()))
+                                .setScale(2, RoundingMode.HALF_UP);
+
+                        return new OrderItemDto(line.getProductId(),
+                                product != null ? product.getName() : "Unavailable product",
+                                line.getQuantity(),
+                                line.getSalesPrice(),
+                                lineTotal,
+                                product != null ? product.getImageUrl() : "no-image.jpg");
+                                })
+                        .toList();
+
+                    BigDecimal total = items.stream()
+                            .map(OrderItemDto::lineTotal)
+                            .reduce(BigDecimal.ZERO, BigDecimal::add)
+                            .add(order.getShippingAmount());
+
+                    return new OrderHistoryDto(
+                            order.getOrderId(),
+                            order.getDate(),
+                            order.getAddress(),
+                            order.getCity(),
+                            order.getState(),
+                            order.getZip(),
+                            order.getShippingAmount(),
+                            total,
+                            items
+                    );
+
+                }).toList();
+    }
 }

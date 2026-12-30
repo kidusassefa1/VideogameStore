@@ -2,9 +2,6 @@ let productService;
 
 class ProductService {
 
-    photos = [];
-
-
     filter = {
         cat: undefined,
         minPrice: undefined,
@@ -89,30 +86,46 @@ class ProductService {
 
     search()
     {
-        const url = `${config.baseUrl}/products${this.filter.queryString()}`;
+        const url =
+            `${config.baseUrl}/products${this.filter.queryString()}`;
 
         axios.get(url)
-             .then(response => {
-                 let data = {};
-                 data.products = response.data;
+            .then(response => {
 
-                 data.products.forEach(product => {
-                     if(!this.hasPhoto(product.imageUrl))
-                     {
-                         product.imageUrl = "no-image.jpg";
-                     }
-                 })
+                const products = response.data.map(product => ({
+                    ...product,
+                    price: Number(product.price).toFixed(2),
+                    imageUrl: product.imageUrl || "no-image.jpg",
+                    description: product.description || "",
+                    subCategory: product.subCategory || "General"
+                }));
 
-                 templateBuilder.build('product', data, 'content', this.enableButtons);
+                const content = document.getElementById("content");
 
-             })
-            .catch(error => {
+                if (!content) return;
 
-                const data = {
-                    error: "Searching products failed."
-                };
+                if (products.length === 0)
+                {
+                    content.innerHTML = `
+                    <p>No products match your filters.</p>
+                `;
 
-                templateBuilder.append("error", data, "errors")
+                    return;
+                }
+
+                templateBuilder.build(
+                    "product",
+                    { products },
+                    "content",
+                    this.enableButtons
+                );
+            })
+            .catch(() => {
+                templateBuilder.append(
+                    "error",
+                    { error: "Unable to load products." },
+                    "errors"
+                );
             });
     }
 

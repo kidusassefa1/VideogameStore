@@ -38,8 +38,7 @@ public class ProductService
 
     public Product getById(int productId)
     {
-        return productRepository.findById(productId)
-                .orElseThrow(() -> new ProductNotFoundException(productId));
+        return productRepository.findById(productId).orElseThrow(() -> new ProductNotFoundException(productId));
     }
 
     public Product create(Product product)
@@ -50,7 +49,7 @@ public class ProductService
 
     public Product update(int productId, Product product)
     {
-        Product existing = productRepository.findById(productId).orElseThrow();
+        Product existing = getById(productId);
         existing.setName(product.getName());
         existing.setPrice(product.getPrice());
         existing.setCategoryId(product.getCategoryId());
@@ -64,6 +63,7 @@ public class ProductService
 
     public void delete(int productId)
     {
-        productRepository.deleteById(productId);
+        Product existing = getById(productId);
+        productRepository.delete(existing);
     }
 }

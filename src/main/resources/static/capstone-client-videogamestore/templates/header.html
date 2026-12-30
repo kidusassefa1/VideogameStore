@@ -1,27 +1,35 @@
+<button class="brand" onclick="loadHome()">
+    Game<span>Vault</span>
+</button>
 
-{{#loggedin}}
-<div id="links">
-    <img src="./images/logo.svg" alt="videogamestore logo">
-    <a href="#" onclick="loadHome()">Home</a>
-    <a href="#" onclick="editProfile()">Profile</a>
-    <a href="#" onclick="showCart()">View Cart</a>
-</div>
+<nav>
+    <button onclick="loadHome()">Store</button>
 
-<div>
-    Welcome&nbsp;<span style="font-weight: bold">{{username}}</span>&nbsp;|&nbsp;<a href="#" onclick="userService.logout();return false;">logout</a>
-    <div class="cart" onclick="showCart()">
-        <i class="fa-solid fa-cart-shopping"></i>
-        <div id="cart-items">0</div>
-    </div>
-</div>
-{{/loggedin}}
-{{#loggedout}}
-<div id="links">
-    <img src="./images/logo.svg" alt="videogamestore logo">
-    <a href="#" onclick="loadHome()">Home</a>
-</div>
+    {{#loggedin}}
 
-<div>
-    <a href="#"  onclick="showLoginForm();return false;">login</a>
-</div>
-{{/loggedout}}
+    <button onclick="editProfile()">
+        {{username}} · Profile
+    </button>
+
+    <button onclick="showOrders()">
+        My Orders
+    </button>
+
+    <button onclick="userService.logout()">
+        Sign out
+    </button>
+
+    <button class="buy" onclick="showCart()">
+        Cart (<span id="cart-items">0</span>)
+    </button>
+
+    {{/loggedin}}
+
+    {{#loggedout}}
+
+    <button class="buy" onclick="showLoginForm()">
+        Sign in
+    </button>
+
+    {{/loggedout}}
+</nav>

@@ -49,7 +49,7 @@ public class ShoppingCartController
     }
 
     @PutMapping("/products/{productId}")
-    public ShoppingCart updateQantity(Principal principal, @PathVariable int productId, @RequestBody ShoppingCartItem item)
+    public ShoppingCart updateQuantity(Principal principal, @PathVariable int productId, @RequestBody ShoppingCartItem item)
     {
         int userId = getCurrentUserId(principal);
 

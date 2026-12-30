@@ -9,6 +9,7 @@ import org.yearup.exceptions.EmptyCartException;
 import org.yearup.models.*;
 import org.yearup.repository.OrderLineItemRepository;
 import org.yearup.repository.OrderRepository;
+import org.yearup.repository.ProductRepository;
 
 import java.math.BigDecimal;
 
@@ -34,6 +35,9 @@ public class OrderServiceTest
 
     @InjectMocks
     private OrderService orderService;
+
+    @Mock
+    private ProductRepository productRepository;
 
     @Test
     void checkout_shouldCreateOrderAndClearCart()
