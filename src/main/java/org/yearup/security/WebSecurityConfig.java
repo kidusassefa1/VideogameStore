@@ -16,6 +16,11 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.yearup.security.jwt.JWTFilter;
 import org.yearup.security.jwt.TokenProvider;
 
+/**
+ * Configures stateless JWT security. Every URL is open at the filter level. Access is
+ * enforced by the {@code @PreAuthorize} annotations that method security enables on
+ * the controllers.
+ */
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity(prePostEnabled = true, securedEnabled = true)
@@ -25,6 +30,13 @@ public class WebSecurityConfig {
     private final JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
     private final JwtAccessDeniedHandler jwtAccessDeniedHandler;
 
+    /**
+     * Creates the configuration with the components it uses.
+     *
+     * @param tokenProvider validates incoming JWTs
+     * @param jwtAuthenticationEntryPoint sends 401 responses
+     * @param jwtAccessDeniedHandler sends 403 responses
+     */
     public WebSecurityConfig(
             TokenProvider tokenProvider,
             JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint,
@@ -35,16 +47,37 @@ public class WebSecurityConfig {
         this.jwtAccessDeniedHandler = jwtAccessDeniedHandler;
     }
 
+    /**
+     * Provides the BCrypt encoder used to check passwords at sign-in.
+     *
+     * @return a BCrypt password encoder
+     */
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
+    /**
+     * Exposes Spring's authentication manager so the login endpoint can use it.
+     *
+     * @param configuration Spring's authentication configuration
+     * @return the application's authentication manager
+     * @throws Exception if the manager cannot be created
+     */
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) throws Exception {
         return configuration.getAuthenticationManager();
     }
 
+    /**
+     * Builds the security filter chain. Disables CSRF and HTTP sessions, installs the 401
+     * and 403 handlers, permits every URL and adds {@link JWTFilter} before the
+     * username and password filter.
+     *
+     * @param http Spring's HTTP security builder
+     * @return the configured filter chain
+     * @throws Exception if the chain cannot be built
+     */
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http

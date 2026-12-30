@@ -22,6 +22,10 @@ import java.util.Collection;
 import java.util.Date;
 import java.util.stream.Collectors;
 
+/**
+ * Creates, validates and reads HS512-signed JWTs. Each token stores the username as
+ * its subject and the user's roles in the {@code auth} claim.
+ */
 @Component
 public class TokenProvider implements InitializingBean
 {
@@ -36,6 +40,13 @@ public class TokenProvider implements InitializingBean
     private Key key;
 
 
+    /**
+     * Creates the provider from application properties.
+     *
+     * @param secret Base64-encoded signing secret from {@code jwt.secret}
+     * @param tokenTimeoutSeconds token lifetime in seconds from
+     *     {@code jwt.token-timeout-seconds}
+     */
     public TokenProvider(
             @Value("${jwt.secret}") String secret,
             @Value("${jwt.token-timeout-seconds}") long tokenTimeoutSeconds)
@@ -44,6 +55,9 @@ public class TokenProvider implements InitializingBean
         this.tokenTimeout = tokenTimeoutSeconds * 1000;
     }
 
+    /**
+     * Decodes the secret into the HMAC signing key once Spring has set the properties.
+     */
     @Override
     public void afterPropertiesSet()
     {
@@ -51,6 +65,14 @@ public class TokenProvider implements InitializingBean
         this.key = Keys.hmacShaKeyFor(keyBytes);
     }
 
+    /**
+     * Creates a signed token for an authenticated user. The token expires after the
+     * configured timeout.
+     *
+     * @param authentication the authenticated user and roles
+     * @param rememberMe not used; every token has the same lifetime
+     * @return the compact JWT string
+     */
     public String createToken(Authentication authentication, boolean rememberMe)
     {
         String authorities = authentication.getAuthorities().stream()
@@ -68,6 +90,13 @@ public class TokenProvider implements InitializingBean
                 .compact();
     }
 
+    /**
+     * Builds an authentication from a token without loading the user from the
+     * database. Call {@link #validateToken(String)} first.
+     *
+     * @param token a valid JWT
+     * @return an authentication whose principal has the token's username and roles
+     */
     public Authentication getAuthentication(String token)
     {
         Claims claims = Jwts.parserBuilder()
@@ -86,6 +115,12 @@ public class TokenProvider implements InitializingBean
         return new UsernamePasswordAuthenticationToken(principal, token, authorities);
     }
 
+    /**
+     * Checks a token's signature, format and expiry.
+     *
+     * @param authToken the JWT to check
+     * @return {@code true} if the token is valid, {@code false} otherwise
+     */
     public boolean validateToken(String authToken)
     {
         try

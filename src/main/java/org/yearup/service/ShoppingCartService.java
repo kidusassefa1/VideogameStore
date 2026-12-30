@@ -12,19 +12,36 @@ import org.yearup.repository.ShoppingCartRepository;
 
 import java.util.List;
 
+/**
+ * Manages a user’s saved cart and combines its rows with current product details.
+ */
 @Service
 public class ShoppingCartService
 {
-    // a shopping cart is built from cart rows plus a product lookup for each row
     private final ShoppingCartRepository shoppingCartRepository;
     private final ProductService productService;
 
+    /**
+     * Creates the service with the components it uses.
+     *
+     * @param shoppingCartRepository reads and writes cart rows
+     * @param productService supplies product details for each cart row
+     */
     public ShoppingCartService(ShoppingCartRepository shoppingCartRepository, ProductService productService)
     {
         this.shoppingCartRepository = shoppingCartRepository;
         this.productService = productService;
     }
 
+    /**
+     * Loads each saved quantity and its corresponding product. A user with no saved
+     * items receives an empty cart.
+     *
+     * @param userId ID of the cart owner
+     * @return the cart keyed by product ID
+     * @throws org.yearup.exceptions.ProductNotFoundException if a saved product cannot
+     *     be found
+     */
     public ShoppingCart getByUserId(int userId)
     {
         // load the user's cart rows, look up each product, and build the ShoppingCart
@@ -46,8 +63,16 @@ public class ShoppingCartService
         return cart;
     }
 
-    // add additional methods here
-
+    /**
+     * Adds one unit of a product. If the product is already in the cart, increments its
+     * quantity instead of creating a second row.
+     *
+     * @param userId ID of the cart owner
+     * @param productId ID of the product to add
+     * @return the refreshed cart
+     * @throws org.yearup.exceptions.ProductNotFoundException if a product cannot be
+     *     found
+     */
     public ShoppingCart addProduct(int userId, int productId) {
 
         productService.getById(productId);
@@ -67,6 +92,17 @@ public class ShoppingCartService
         return getByUserId(userId);
     }
 
+    /**
+     * Replaces the quantity of an existing cart item. A quantity of zero is invalid and
+     * does not remove the item.
+     *
+     * @param userId ID of the cart owner
+     * @param productId ID of the product already in the cart
+     * @param quantity new quantity, at least one
+     * @return the refreshed cart
+     * @throws CartItemNotFoundException if the product is absent from this cart
+     * @throws InvalidQuantityException if the quantity is less than one
+     */
     public ShoppingCart updateQuantity(int userId, int productId, int quantity)
     {
         CartItem item = shoppingCartRepository.findByUserIdAndProductId(userId, productId);
@@ -83,6 +119,12 @@ public class ShoppingCartService
         return getByUserId(userId);
     }
 
+    /**
+     * Deletes all saved cart rows for one user in a single transaction.
+     *
+     * @param userId ID of the cart owner
+     * @return the user’s cart after deletion, which is empty
+     */
     @Transactional
     public ShoppingCart clearCart(int userId)
     {

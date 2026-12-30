@@ -15,7 +15,8 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * Authenticate a user from the database.
+ * Loads accounts from the database for Spring Security's username and password
+ * check.
  */
 @Component("userDetailsService")
 public class UserModelDetailsService implements UserDetailsService {
@@ -24,10 +25,23 @@ public class UserModelDetailsService implements UserDetailsService {
 
     private final UserService userService;
 
+    /**
+     * Creates the service.
+     *
+     * @param userService looks up accounts by username
+     */
     public UserModelDetailsService(UserService userService) {
         this.userService = userService;
     }
 
+    /**
+     * Loads an account and its roles. The login name is converted to lowercase before
+     * the lookup.
+     *
+     * @param login the submitted username
+     * @return the account as a Spring Security user with its hashed password
+     * @throws UserNotActivatedException if the account is not activated
+     */
     @Override
     public UserDetails loadUserByUsername(final String login) {
         log.debug("Authenticating user '{}'", login);

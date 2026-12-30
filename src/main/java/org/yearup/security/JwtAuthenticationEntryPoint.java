@@ -8,9 +8,21 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
+/**
+ * Sends a 401 response when a request for a secured endpoint has no valid
+ * credentials.
+ */
 @Component
 public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
+    /**
+     * Sends a 401 Unauthorized error instead of redirecting to a login page.
+     *
+     * @param request the rejected request
+     * @param response the response to write the error to
+     * @param authException the reason authentication failed
+     * @throws IOException if the error cannot be sent
+     */
     @Override
     public void commence(HttpServletRequest request,
                          HttpServletResponse response,

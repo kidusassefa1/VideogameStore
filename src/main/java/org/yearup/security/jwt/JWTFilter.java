@@ -22,14 +22,33 @@ public class JWTFilter extends GenericFilterBean {
 
     private static final Logger LOG = LoggerFactory.getLogger(JWTFilter.class);
 
+    /**
+     * Name of the request header that carries the bearer token.
+     */
     public static final String AUTHORIZATION_HEADER = "Authorization";
 
     private TokenProvider tokenProvider;
 
+    /**
+     * Creates the filter.
+     *
+     * @param tokenProvider validates tokens and builds the authentication from them
+     */
     public JWTFilter(TokenProvider tokenProvider) {
         this.tokenProvider = tokenProvider;
     }
 
+    /**
+     * Authenticates the request from an {@code Authorization: Bearer <token>} header
+     * when the token is valid. Requests without a valid token continue
+     * unauthenticated.
+     *
+     * @param servletRequest the incoming request
+     * @param servletResponse the outgoing response
+     * @param filterChain the rest of the filter chain
+     * @throws IOException if a later filter fails with an I/O error
+     * @throws ServletException if a later filter fails
+     */
     @Override
     public void doFilter(ServletRequest servletRequest, ServletResponse servletResponse, FilterChain filterChain)
             throws IOException, ServletException {

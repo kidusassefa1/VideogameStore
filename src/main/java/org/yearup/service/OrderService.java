@@ -18,6 +18,9 @@ import java.util.stream.Collectors;
 
 import java.time.LocalDateTime;
 
+/**
+ * Turns a user's cart into an order at checkout and builds the user's order history.
+ */
 @Service
 public class OrderService
 {
@@ -27,6 +30,15 @@ public class OrderService
     private final ProfileService profileService;
     private final ProductRepository productRepository;
 
+    /**
+     * Creates the service with the components it uses.
+     *
+     * @param orderRepository saves and loads orders
+     * @param orderLineItemRepository saves and loads order line items
+     * @param shoppingCartService reads and clears the user's cart
+     * @param profileService supplies the shipping address
+     * @param productRepository supplies product names and images for order history
+     */
     public OrderService(OrderRepository orderRepository, OrderLineItemRepository orderLineItemRepository,
                         ShoppingCartService shoppingCartService, ProfileService profileService, ProductRepository productRepository) {
         this.orderRepository = orderRepository;
@@ -36,6 +48,19 @@ public class OrderService
         this.productRepository = productRepository;
     }
 
+    /**
+     * Creates an order using the shipping address on the user’s profile. Each cart item
+     * becomes one order line with the current unit price, quantity and discount. Saving
+     * the order and its lines and clearing the cart share one transaction. Checkout
+     * leaves product stock unchanged.
+     *
+     * @param userId ID of the user placing the order
+     * @return the saved order with its generated ID
+     * @throws EmptyCartException if the cart has no items
+     * @throws org.yearup.exceptions.ProfileNotFoundException if the user has no profile
+     * @throws org.yearup.exceptions.ProductNotFoundException if a cart product cannot be
+     *     found
+     */
     @Transactional
     public Order checkout(int userId)
     {
@@ -74,6 +99,14 @@ public class OrderService
         return savedOrder;
     }
 
+    /**
+     * Builds order history using the stored shipping address, sale prices and discounts.
+     * Product names and images come from the current catalog. Each discounted line is
+     * rounded to two decimal places before shipping is added to the sum.
+     *
+     * @param userId ID of the user whose orders to retrieve
+     * @return orders by descending date, then descending order ID, or an empty list
+     */
     @Transactional(readOnly = true)
     public List<OrderHistoryDto> getOrderHistory(int userId)
     {

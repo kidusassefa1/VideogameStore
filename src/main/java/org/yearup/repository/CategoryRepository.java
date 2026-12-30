@@ -4,6 +4,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 import org.yearup.models.Category;
 
+/**
+ * Provides the standard CRUD operations for the {@code categories} table.
+ */
 @Repository
 public interface CategoryRepository extends JpaRepository<Category, Integer>
 {

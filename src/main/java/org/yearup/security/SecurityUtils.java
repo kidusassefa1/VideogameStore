@@ -9,6 +9,9 @@ import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.Optional;
 
+/**
+ * Static helpers for reading the current security context.
+ */
 public class SecurityUtils {
 
     private static final Logger LOG = LoggerFactory.getLogger(SecurityUtils.class);
@@ -17,9 +20,10 @@ public class SecurityUtils {
     }
 
     /**
-     * Get the login of the current user.
+     * Returns the username of the user making the current request. The principal may be
+     * a {@link UserDetails} object or a plain string.
      *
-     * @return the login of the current user.
+     * @return the username, or an empty {@code Optional} if no one is authenticated
      */
     public static Optional<String> getCurrentUsername() {
         final Authentication authentication = SecurityContextHolder.getContext().getAuthentication();

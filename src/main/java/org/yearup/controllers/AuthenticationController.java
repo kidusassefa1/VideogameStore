@@ -24,6 +24,10 @@ import org.yearup.models.User;
 import org.yearup.security.jwt.JWTFilter;
 import org.yearup.security.jwt.TokenProvider;
 
+/**
+ * Handles public sign-in and registration. A successful sign-in returns a JWT that
+ * the client sends with later requests.
+ */
 @RestController
 @CrossOrigin
 @PreAuthorize("permitAll()")
@@ -34,6 +38,15 @@ public class AuthenticationController {
     private UserService userService;
     private ProfileService profileService;
 
+    /**
+     * Creates the controller with the components it needs to authenticate and create
+     * accounts.
+     *
+     * @param tokenProvider creates JWTs for authenticated users
+     * @param authenticationManager checks submitted usernames and passwords
+     * @param userService looks up and saves accounts
+     * @param profileService creates the empty profile for each new account
+     */
     public AuthenticationController(TokenProvider tokenProvider, AuthenticationManager authenticationManager, UserService userService, ProfileService profileService) {
         this.tokenProvider = tokenProvider;
         this.authenticationManager = authenticationManager;
@@ -41,6 +54,14 @@ public class AuthenticationController {
         this.profileService = profileService;
     }
 
+    /**
+     * Signs a user in for {@code POST /login}. The JWT is returned in the response body
+     * and in the {@code Authorization} header as a bearer token.
+     *
+     * @param loginDto submitted username and password
+     * @return a 200 response containing the token and the signed-in user
+     * @throws ResponseStatusException with status 401 if the credentials are invalid
+     */
     @RequestMapping(value = "/login", method = RequestMethod.POST)
     public ResponseEntity<LoginResponseDto> login(@Valid @RequestBody LoginDto loginDto) {
         try
@@ -65,6 +86,14 @@ public class AuthenticationController {
         }
     }
 
+    /**
+     * Creates an account and an empty profile for {@code POST /register}. The
+     * confirmation password is not compared with the password.
+     *
+     * @param newUser submitted username, password and role
+     * @return a 201 response containing the saved user
+     * @throws ResponseStatusException with status 400 if the username is taken
+     */
     @ResponseStatus(HttpStatus.CREATED)
     @RequestMapping(value = "/register", method = RequestMethod.POST)
     public ResponseEntity<User> register(@Valid @RequestBody RegisterUserDto newUser) {
