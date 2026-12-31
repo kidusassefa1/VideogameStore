@@ -28,36 +28,31 @@ export async function render(root, { alive }) {
 
     root.innerHTML = `
         <section class="page page-narrow">
-            <div class="profile-hero panel">
+            <header class="page-head">
+                <h1 class="page-title">Account settings</h1>
+            </header>
+            <div class="account-card panel">
                 <div class="avatar avatar-xl" id="profile-avatar">${esc(initials(user.username))}</div>
-                <div class="profile-id">
-                    <p class="eyebrow-sm">Account</p>
-                    <h1 class="page-title" id="profile-name">${esc(user.username)}</h1>
-                    <p class="muted">@${esc(user.username)} <span class="role-pill">${user.role === 'ROLE_ADMIN' ? 'Admin' : 'Player'}</span></p>
+                <div class="account-id">
+                    <strong id="profile-name">${esc(user.username)}</strong>
+                    <span class="muted">@${esc(user.username)} · ${user.role === 'ROLE_ADMIN' ? 'Administrator' : 'Member'}</span>
                 </div>
-                <div class="completeness" id="completeness">
-                    <svg viewBox="0 0 36 36" class="ring" aria-hidden="true">
-                        <circle cx="18" cy="18" r="15.5" class="ring-track"/>
-                        <circle cx="18" cy="18" r="15.5" class="ring-fill" pathLength="100"/>
-                    </svg>
-                    <span class="ring-value">–</span>
-                    <span class="ring-label">complete</span>
-                </div>
+                <span class="account-status" id="account-status"></span>
             </div>
 
             <form class="panel form profile-form" id="profile-form" novalidate aria-busy="true">
                 <fieldset>
-                    <legend>${icon('user')} Contact</legend>
+                    <legend>Contact information</legend>
                     <div class="form-grid">${FIELDS.filter(f => f.group === 'contact').map(field).join('')}</div>
                 </fieldset>
                 <fieldset>
-                    <legend>${icon('truck')} Shipping address</legend>
-                    <p class="muted small">Checkout ships every order to this address.</p>
+                    <legend>Shipping address</legend>
+                    <p class="muted small">Every order ships to this address.</p>
                     <div class="form-grid">${FIELDS.filter(f => f.group === 'shipping').map(field).join('')}</div>
                 </fieldset>
                 <div class="form-actions">
-                    <span class="dirty-note" hidden>${icon('edit')} Unsaved changes</span>
-                    <button type="button" class="btn btn-ghost" data-revert disabled>Revert</button>
+                    <span class="dirty-note" hidden>You have unsaved changes</span>
+                    <button type="button" class="btn btn-secondary" data-revert disabled>Discard</button>
                     <button type="submit" class="btn btn-primary" disabled>
                         <span class="spinner" aria-hidden="true"></span><span>Save changes</span>
                     </button>
@@ -96,12 +91,12 @@ export async function render(root, { alive }) {
         revert.disabled = !dirty;
         dirtyNote.hidden = !dirty;
 
-        const filled = FIELDS.filter(f => values[f.name]).length;
-        const percent = Math.round((filled / FIELDS.length) * 100);
-        const ring = root.querySelector('#completeness');
-        ring.style.setProperty('--pct', percent);
-        ring.querySelector('.ring-value').textContent = `${percent}%`;
-        ring.classList.toggle('done', percent === 100);
+        const shippingReady = ['address', 'city', 'state', 'zip'].every(key => String(saved[key] ?? '').trim());
+        const status = root.querySelector('#account-status');
+        status.className = `account-status ${shippingReady ? 'ok' : 'warn'}`;
+        status.innerHTML = shippingReady
+            ? `${icon('check')} Ready for checkout`
+            : `${icon('pin')} Add a shipping address to check out`;
 
         const name = [values.firstName, values.lastName].filter(Boolean).join(' ');
         root.querySelector('#profile-name').textContent = name || state.get().user.username;
