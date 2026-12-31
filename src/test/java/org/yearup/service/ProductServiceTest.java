@@ -6,6 +6,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.yearup.exceptions.CategoryNotFoundException;
+import org.yearup.exceptions.ProductNotFoundException;
 import org.yearup.models.Category;
 import org.yearup.models.Product;
 import org.yearup.repository.ProductRepository;
@@ -15,7 +16,9 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -157,5 +160,68 @@ public class ProductServiceTest
         // ACT + ASSERT
         assertThrows(CategoryNotFoundException.class, () -> productService.listByCategoryId(99));
         verify(productRepository, never()).findByCategoryId(anyInt());
+    }
+
+    @Test
+    void create_whenCategoryExists_shouldResetIdAndSave()
+    {
+        // ARRANGE
+        Product product = new Product();
+        product.setProductId(42); // a caller-supplied ID must not overwrite an existing product
+        product.setCategoryId(2);
+
+        when(categoryService.getById(2)).thenReturn(new Category(2, "PC Games", "PC"));
+        when(productRepository.save(product)).thenReturn(product);
+
+        // ACT
+        productService.create(product);
+
+        // ASSERT
+        verify(productRepository).save(argThat(p -> p.getProductId() == 0 && p.getCategoryId() == 2));
+    }
+
+    @Test
+    void create_whenCategoryIsMissing_shouldThrow_andNotSave()
+    {
+        // ARRANGE
+        Product product = new Product();
+        product.setCategoryId(99);
+
+        when(categoryService.getById(99)).thenThrow(new CategoryNotFoundException(99));
+
+        // ACT + ASSERT
+        assertThrows(CategoryNotFoundException.class, () -> productService.create(product));
+        verify(productRepository, never()).save(any());
+    }
+
+    @Test
+    void update_whenNewCategoryIsMissing_shouldThrow_andNotSave()
+    {
+        // ARRANGE
+        Product existing = new Product();
+        existing.setProductId(1);
+        existing.setCategoryId(1);
+
+        Product changes = new Product();
+        changes.setCategoryId(99);
+
+        when(productRepository.findById(1)).thenReturn(Optional.of(existing));
+        when(categoryService.getById(99)).thenThrow(new CategoryNotFoundException(99));
+
+        // ACT + ASSERT
+        assertThrows(CategoryNotFoundException.class, () -> productService.update(1, changes));
+        assertEquals(1, existing.getCategoryId(), "The existing product must not be modified");
+        verify(productRepository, never()).save(any());
+    }
+
+    @Test
+    void update_whenProductIsMissing_shouldThrowProductNotFound_beforeCheckingCategory()
+    {
+        // ARRANGE
+        when(productRepository.findById(99)).thenReturn(Optional.empty());
+
+        // ACT + ASSERT
+        assertThrows(ProductNotFoundException.class, () -> productService.update(99, new Product()));
+        verify(categoryService, never()).getById(anyInt());
     }
 }

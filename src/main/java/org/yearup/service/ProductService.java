@@ -83,9 +83,11 @@ public class ProductService
      *
      * @param product the product to save
      * @return the saved product with its generated ID
+     * @throws CategoryNotFoundException if the product's category does not exist
      */
     public Product create(Product product)
     {
+        categoryService.getById(product.getCategoryId());
         product.setProductId(0);
         return productRepository.save(product);
     }
@@ -98,10 +100,12 @@ public class ProductService
      * @param product replacement field values
      * @return the saved product
      * @throws ProductNotFoundException if the ID does not exist
+     * @throws CategoryNotFoundException if the new category does not exist
      */
     public Product update(int productId, Product product)
     {
         Product existing = getById(productId);
+        categoryService.getById(product.getCategoryId());
         existing.setName(product.getName());
         existing.setPrice(product.getPrice());
         existing.setCategoryId(product.getCategoryId());

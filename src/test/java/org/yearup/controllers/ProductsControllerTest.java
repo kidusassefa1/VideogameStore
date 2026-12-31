@@ -5,6 +5,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.yearup.exceptions.CategoryNotFoundException;
 import org.yearup.exceptions.ProductNotFoundException;
 import org.yearup.models.Product;
 import org.yearup.service.ProductService;
@@ -145,6 +146,20 @@ class ProductsControllerTest extends ControllerTestBase
     }
 
     @Test
+    void addProduct_whenCategoryIsMissing_shouldReturn404WithMessage() throws Exception
+    {
+        // ARRANGE
+        when(productService.create(any(Product.class))).thenThrow(new CategoryNotFoundException(2));
+
+        // ACT + ASSERT
+        mockMvc.perform(post("/products").with(asAdmin())
+                       .contentType(MediaType.APPLICATION_JSON)
+                       .content(PRODUCT_JSON))
+               .andExpect(status().isNotFound())
+               .andExpect(jsonPath("$.message").value("Category not found with id: 2"));
+    }
+
+    @Test
     void addProduct_asRegularUser_shouldReturn403_andNotSave() throws Exception
     {
         mockMvc.perform(post("/products").with(asUser())
@@ -196,6 +211,20 @@ class ProductsControllerTest extends ControllerTestBase
                        .content(PRODUCT_JSON))
                .andExpect(status().isNotFound())
                .andExpect(jsonPath("$.message").value("Product not found with id: 99"));
+    }
+
+    @Test
+    void updateProduct_whenCategoryIsMissing_shouldReturn404WithMessage() throws Exception
+    {
+        // ARRANGE
+        when(productService.update(eq(1), any(Product.class))).thenThrow(new CategoryNotFoundException(2));
+
+        // ACT + ASSERT
+        mockMvc.perform(put("/products/1").with(asAdmin())
+                       .contentType(MediaType.APPLICATION_JSON)
+                       .content(PRODUCT_JSON))
+               .andExpect(status().isNotFound())
+               .andExpect(jsonPath("$.message").value("Category not found with id: 2"));
     }
 
     @Test
