@@ -13,6 +13,6 @@ public class CartItemNotFoundException extends RuntimeException
      */
     public CartItemNotFoundException(int id)
     {
-        super("Cart not found with id: " + id);
+        super("Product with ID: " + id + " not found in cart");
     }
 }
