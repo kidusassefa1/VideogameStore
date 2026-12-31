@@ -31,3 +31,9 @@ build/
 ### VS Code ###
 .vscode/
 
+
+### macOS ###
+.DS_Store
+
+### Generated docs (rebuild with ./mvnw javadoc:javadoc) ###
+docs/javadoc/
