@@ -1,8 +1,7 @@
 // Order history: summary stats plus expandable order cards.
 
 import { api } from '../api.js';
-import { countUp, emptyState, esc, formatDate, icon, img, money } from '../ui.js';
-import { navigate } from '../router.js';
+import { emptyState, esc, formatDate, icon, img, money } from '../ui.js';
 
 function skeleton() {
     return Array.from({ length: 3 }, () => '<div class="order skeleton skeleton-order" aria-hidden="true"></div>').join('');
@@ -18,13 +17,12 @@ function orderCard(order, index) {
     return `
         <article class="order ${open ? 'open' : ''}" style="--i: ${Math.min(index, 10)}">
             <button type="button" class="order-head" aria-expanded="${open}" aria-controls="order-${order.orderId}">
-                <span class="order-icon">${icon('package')}</span>
                 <span class="order-id">
                     <span class="order-num">Order #${esc(order.orderId)}</span>
                     <span class="muted small">${formatDate(order.date, { month: 'long', day: 'numeric', year: 'numeric' })} · ${count} ${count === 1 ? 'item' : 'items'}</span>
                 </span>
                 <span class="order-thumbs" aria-hidden="true">
-                    ${thumbs.map(item => img(item.imageUrl)).join('')}
+                    ${thumbs.map(item => `<span class="order-thumb">${img(item.imageUrl)}</span>`).join('')}
                     ${extra > 0 ? `<span class="thumb-more">+${extra}</span>` : ''}
                 </span>
                 <span class="order-total">${money(order.total)}</span>
@@ -63,10 +61,7 @@ export async function render(root, { alive }) {
     root.innerHTML = `
         <section class="page">
             <header class="page-head">
-                <div>
-                    <p class="eyebrow-sm">Account</p>
-                    <h1 class="page-title">Your orders</h1>
-                </div>
+                <h1 class="page-title">Order history</h1>
             </header>
             <div class="stat-row" id="order-stats">
                 ${['Orders', 'Items bought', 'Lifetime spend'].map(label => `
@@ -87,7 +82,6 @@ export async function render(root, { alive }) {
             head.setAttribute('aria-expanded', String(open));
             return;
         }
-        if (event.target.closest('[data-action="shop"]')) navigate('');
         if (event.target.closest('[data-action="retry"]')) render(root, { alive });
     });
 
@@ -114,8 +108,8 @@ export async function render(root, { alive }) {
             iconName: 'package',
             title: 'No orders yet',
             message: 'When you check out, your orders will show up here with everything you bought.',
-            actionLabel: 'Start shopping',
-            action: 'shop'
+            actionLabel: 'Shop now',
+            href: '#/'
         });
         return;
     }
@@ -124,7 +118,7 @@ export async function render(root, { alive }) {
     const spend = orders.reduce((sum, o) => sum + Number(o.total), 0);
     const values = [orders.length, items, spend];
     stats.querySelectorAll('.stat-value').forEach((el, i) => {
-        countUp(el, values[i], i === 2 ? { format: money } : undefined);
+        el.textContent = i === 2 ? money(values[i]) : values[i].toLocaleString('en-US');
     });
 
     list.innerHTML = orders.map(orderCard).join('');

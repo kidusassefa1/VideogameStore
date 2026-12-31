@@ -57,7 +57,7 @@ async function productForm(existing, onSaved) {
             <datalist id="pf-images">${images.map(s => `<option value="${esc(s)}">`).join('')}</datalist>
             <p class="form-error" role="alert" hidden></p>
             <div class="modal-actions">
-                <button type="button" class="btn btn-ghost" data-cancel>Cancel</button>
+                <button type="button" class="btn btn-secondary" data-cancel>Cancel</button>
                 <button type="submit" class="btn btn-primary"><span class="spinner" aria-hidden="true"></span><span>${editing ? 'Save changes' : 'Create product'}</span></button>
             </div>
         </form>`, { label: editing ? 'Edit product' : 'New product', size: 'lg' });
@@ -140,7 +140,7 @@ function categoryForm(existing, onSaved) {
             <label class="field"><span>Description</span><textarea name="description" rows="3"></textarea></label>
             <p class="form-error" role="alert" hidden></p>
             <div class="modal-actions">
-                <button type="button" class="btn btn-ghost" data-cancel>Cancel</button>
+                <button type="button" class="btn btn-secondary" data-cancel>Cancel</button>
                 <button type="submit" class="btn btn-primary"><span class="spinner" aria-hidden="true"></span><span>${editing ? 'Save changes' : 'Create category'}</span></button>
             </div>
         </form>`, { label: editing ? 'Edit category' : 'New category', size: 'sm' });
@@ -187,10 +187,7 @@ export function render(root, { alive }) {
     root.innerHTML = `
         <section class="page">
             <header class="page-head">
-                <div>
-                    <p class="eyebrow-sm">${icon('shield')} Admin</p>
-                    <h1 class="page-title">Store manager</h1>
-                </div>
+                <h1 class="page-title">Manage store</h1>
                 <button type="button" class="btn btn-primary" data-new></button>
             </header>
 

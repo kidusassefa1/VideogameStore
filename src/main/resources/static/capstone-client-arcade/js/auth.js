@@ -2,27 +2,27 @@
 
 import { api } from './api.js';
 import { emptyCart, setUser, state } from './state.js';
-import { closeModal, esc, focusInitial, icon, openModal, setModalLabel, toast } from './ui.js';
-import { closeCart, refreshCart } from './cart.js';
+import { closeModal, esc, focusInitial, icon, LOGO_MARK, openModal, setModalLabel, toast } from './ui.js';
+import { refreshCart } from './cart.js';
 import { refresh } from './router.js';
 
 function template(mode, reason) {
     const isLogin = mode === 'login';
     const subtitle = reason || (isLogin
-        ? 'Sign in to manage your cart, profile and orders.'
-        : 'Create an account in seconds and start building your library.');
+        ? 'Use your GameVault account to shop, check out and track orders.'
+        : 'One account for your cart, orders and shipping details.');
 
     return `
         <div class="auth">
             <div class="auth-head">
-                <span class="brand-mark brand-mark-lg">${icon('gamepad')}</span>
-                <h2 class="modal-title">${isLogin ? 'Welcome back' : 'Join the vault'}</h2>
+                ${LOGO_MARK}
+                <h2 class="modal-title">${isLogin ? 'Sign in' : 'Create account'}</h2>
                 <p class="muted">${esc(subtitle)}</p>
             </div>
 
             <div class="seg seg-full" role="tablist" aria-label="Account">
                 <button type="button" role="tab" data-mode="login" aria-selected="${isLogin}">Sign in</button>
-                <button type="button" role="tab" data-mode="register" aria-selected="${!isLogin}">Create account</button>
+                <button type="button" role="tab" data-mode="register" aria-selected="${!isLogin}">Sign up</button>
             </div>
 
             <form class="form" novalidate>
@@ -113,7 +113,7 @@ function wire(body, mode, reason) {
             }
             await signIn(username, password);
             closeModal({ restoreFocus: false });
-            toast(mode === 'register' ? `Welcome to the vault, ${username}!` : `Welcome back, ${username}!`, 'success');
+            toast(mode === 'register' ? `Account created. Welcome, ${username}!` : `Signed in as ${username}`, 'success');
             await refreshCart();
             refresh();
         } catch (error) {
@@ -148,7 +148,6 @@ export function logout({ expired = false } = {}) {
     if (!state.get().user) return;
     setUser(null);
     state.set({ cart: emptyCart() });
-    closeCart();
-    toast(expired ? 'Your session expired. Please sign in again.' : 'Signed out. See you soon!', expired ? 'error' : 'info');
+    toast(expired ? 'Your session expired. Please sign in again.' : 'You have been signed out.', expired ? 'error' : 'info');
     refresh();
 }

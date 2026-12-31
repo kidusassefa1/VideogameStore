@@ -16,6 +16,7 @@ Shoppers can browse and filter the catalog, manage a cart, check out and review 
 - [The two frontends](#the-two-frontends)
 - [API reference](#api-reference)
 - [Project structure](#project-structure)
+- [Architecture diagrams](#architecture-diagrams)
 - [Testing](#testing)
 - [Design notes](#design-notes)
 
@@ -120,15 +121,16 @@ Both frontends live in `src/main/resources/static/`. Spring Boot serves them dir
 
 ### Arcade: `capstone-client-arcade/`
 
-A modern single-page app written as plain ES modules, with no framework and no build step.
+A digital game storefront in the style of modern PC game stores, written as a single-page app in plain ES modules with no framework and no build step.
 
-- Hero section with a rotating spotlight of featured products
-- Product cards that tilt in 3D and catch the light on hover, with a quick-view pop-up and "You might also like" suggestions
-- Category tabs, subcategory chips, a two-handle price slider, live search (press <kbd>/</kbd>) and sorting
-- Slide-in cart with a two-step checkout and a confetti order confirmation
-- Order history with summary stats, and a profile page with a completion meter
-- Store manager for admins: product and category management, plus a featured toggle
-- Light and dark themes, a mobile tab bar, keyboard support, and respect for the "reduce motion" setting
+- **Store home:** a featured carousel with a thumbnail rail, scrollable shelves (Featured, Free to play, Under $30, one per category) and category tiles
+- **Browse:** a product grid with a filter sidebar (keywords, category, genre, price). Filters are kept in the URL, so links like `#/browse?cat=2&sub=RPG` can be shared.
+- **Product pages:** a large image, description, details table, a buy box that stays in view, and a "More like this" shelf
+- **Cart page:** quantity controls, an order summary, the shipping address from your profile, and an order confirmation
+- **Header search:** live suggestions with thumbnails; press <kbd>/</kbd> to jump to it
+- **Artwork handling:** `js/artwork.js` crops the white padding out of product images and shows box art over a blurred backdrop of itself, and hardware photos on a light background
+- Order history, account settings, and a store manager for admins (products, categories, featured toggle)
+- A mobile tab bar, keyboard support, and respect for the "reduce motion" setting
 
 ### Classic: `capstone-client-videogamestore/`
 
@@ -249,6 +251,22 @@ database/          MySQL seed scripts
 ```
 
 The backend follows a layered design: **controller → service → repository**. Controllers handle HTTP and access control, services hold the business rules, and repositories handle persistence.
+
+---
+
+## Architecture diagrams
+
+### Entity relationship diagram
+
+The MySQL schema: seven tables, their columns and types, and how they relate. `shopping_cart` links users to products with a quantity. Each order owns its line items, and every line item stores the price at the time of purchase.
+
+![GameVault entity relationship diagram](docs/diagrams/GameVault-ERD.png)
+
+### Class diagram
+
+The Spring Boot backend by layer: controllers, services, repositories, and the domain models and DTOs. It shows which classes each one depends on.
+
+![GameVault UML class diagram](docs/diagrams/GameVault-UML.png)
 
 ---
 
