@@ -62,8 +62,9 @@ public class CategoriesController
     }
 
     /**
-     * Checks that the category exists before listing its products. An existing category
-     * can have no products.
+     * Lists the products in a category for {@code GET /categories/{categoryId}/products}.
+     * {@link ProductService#listByCategoryId(int)} checks that the category exists, so
+     * an unknown ID returns 404 while an existing but empty category returns an empty list.
      *
      * @param categoryId ID from the category URL
      * @return products in the category, possibly an empty list
@@ -74,7 +75,6 @@ public class CategoriesController
     @PreAuthorize("permitAll()")
     public List<Product> getProductsById(@PathVariable int categoryId)
     {
-        categoryService.getById(categoryId);
         return productService.listByCategoryId(categoryId);
     }
 

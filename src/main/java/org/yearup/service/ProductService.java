@@ -1,6 +1,7 @@
 package org.yearup.service;
 
 import org.springframework.stereotype.Service;
+import org.yearup.exceptions.CategoryNotFoundException;
 import org.yearup.exceptions.ProductNotFoundException;
 import org.yearup.models.Product;
 import org.yearup.repository.ProductRepository;
@@ -15,15 +16,18 @@ import java.util.List;
 public class ProductService
 {
     private final ProductRepository productRepository;
+    private final CategoryService categoryService;
 
     /**
-     * Creates the service with its repository.
+     * Creates the service with its dependencies.
      *
      * @param productRepository reads and writes products
+     * @param categoryService checks that referenced categories exist
      */
-    public ProductService(ProductRepository productRepository)
+    public ProductService(ProductRepository productRepository, CategoryService categoryService)
     {
         this.productRepository = productRepository;
+        this.categoryService = categoryService;
     }
 
     /**
@@ -48,13 +52,16 @@ public class ProductService
     }
 
     /**
-     * Returns every product in one category. Does not check that the category exists.
+     * Returns every product in one category, after checking that the category exists.
+     * An existing category with no products returns an empty list.
      *
      * @param categoryId ID of the category
      * @return the category's products, or an empty list
+     * @throws CategoryNotFoundException if no category has this ID
      */
     public List<Product> listByCategoryId(int categoryId)
     {
+        categoryService.getById(categoryId);
         return productRepository.findByCategoryId(categoryId);
     }
 

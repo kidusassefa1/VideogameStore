@@ -5,6 +5,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.yearup.exceptions.CategoryNotFoundException;
+import org.yearup.models.Category;
 import org.yearup.models.Product;
 import org.yearup.repository.ProductRepository;
 
@@ -13,6 +15,8 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -21,6 +25,9 @@ public class ProductServiceTest
 {
     @Mock
     private ProductRepository productRepository;
+
+    @Mock
+    private CategoryService categoryService;
 
     @InjectMocks
     private ProductService productService;
@@ -121,5 +128,34 @@ public class ProductServiceTest
         // ASSERT
         assertEquals(100, result.getStock());
         verify(productRepository).save(existing);
+    }
+
+    @Test
+    void listByCategoryId_whenCategoryExists_shouldReturnItsProducts()
+    {
+        // ARRANGE
+        Product p1 = new Product();
+        p1.setCategoryId(3);
+
+        when(categoryService.getById(3)).thenReturn(new Category(3, "Accessories", "Gear"));
+        when(productRepository.findByCategoryId(3)).thenReturn(List.of(p1));
+
+        // ACT
+        List<Product> result = productService.listByCategoryId(3);
+
+        // ASSERT
+        assertEquals(List.of(p1), result);
+        verify(categoryService).getById(3);
+    }
+
+    @Test
+    void listByCategoryId_whenCategoryIsMissing_shouldThrow_andNotQueryProducts()
+    {
+        // ARRANGE
+        when(categoryService.getById(99)).thenThrow(new CategoryNotFoundException(99));
+
+        // ACT + ASSERT
+        assertThrows(CategoryNotFoundException.class, () -> productService.listByCategoryId(99));
+        verify(productRepository, never()).findByCategoryId(anyInt());
     }
 }

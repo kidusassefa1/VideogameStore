@@ -93,7 +93,6 @@ class CategoriesControllerTest extends ControllerTestBase
     {
         // ARRANGE
         Product controller = new Product(5, "Xbox Controller", new BigDecimal("59.99"), 3, "Wireless", "Controller", 50, true, "xbox.jpg");
-        when(categoryService.getById(3)).thenReturn(new Category(3, "Accessories", "Gear"));
         when(productService.listByCategoryId(3)).thenReturn(List.of(controller));
 
         // ACT + ASSERT
@@ -105,16 +104,17 @@ class CategoriesControllerTest extends ControllerTestBase
     }
 
     @Test
-    void getProductsById_whenCategoryIsMissing_shouldReturn404_andNotListProducts() throws Exception
+    void getProductsById_whenCategoryIsMissing_shouldReturn404WithMessage() throws Exception
     {
-        // ARRANGE
-        when(categoryService.getById(99)).thenThrow(new CategoryNotFoundException(99));
+        // ARRANGE: ProductService owns the existence check; the controller only passes the error through
+        when(productService.listByCategoryId(99)).thenThrow(new CategoryNotFoundException(99));
 
         // ACT + ASSERT
         mockMvc.perform(get("/categories/99/products"))
-               .andExpect(status().isNotFound());
+               .andExpect(status().isNotFound())
+               .andExpect(jsonPath("$.message").value("Category not found with id: 99"));
 
-        verify(productService, never()).listByCategoryId(anyInt());
+        verify(productService).listByCategoryId(99);
     }
 
     // ---------- Create ----------
