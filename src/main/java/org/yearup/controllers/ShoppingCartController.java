@@ -36,6 +36,7 @@ public class ShoppingCartController
         this.userService = userService;
     }
 
+    // Helper method to retrieve current user
     private int getCurrentUserId(Principal principal) {
         return userService.getByUserName(principal.getName()).getId();
     }
